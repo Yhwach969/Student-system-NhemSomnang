@@ -1,0 +1,108 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Student Management System{% endblock %}</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
+    <link rel="shortcut icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% with ns=request.resolver_match.app_name %}
+    <nav class="navbar navbar-expand-lg bbu-nav">
+        <div class="container">
+            <a class="bbu-brand" href="{% url 'home' %}">
+                <span class="bbu-brand-mark">BBU</span>
+                <span class="bbu-brand-text">
+                    <strong>Student Management</strong>
+                    <small>Build Bright University</small>
+                </span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1 pt-3 pt-lg-0">
+                    <li class="nav-item">
+                        {% if user.is_authenticated and not user.is_staff and user.student %}
+                            <a class="nav-link {% if ns == 'students' %}active{% endif %}" href="{% url 'students:student_detail' user.student.pk %}"><i class="fas fa-id-card me-1"></i> My Profile</a>
+                        {% else %}
+                            <a class="nav-link {% if ns == 'students' %}active{% endif %}" href="{% url 'students:student_list' %}"><i class="fas fa-user-graduate me-1"></i> Students</a>
+                        {% endif %}
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if ns == 'courses' %}active{% endif %}" href="{% url 'courses:course_list' %}"><i class="fas fa-book-open me-1"></i> Courses</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if ns == 'enrollments' %}active{% endif %}" href="{% url 'enrollments:enrollment_list' %}"><i class="fas fa-pen-to-square me-1"></i> Enrollments</a>
+                    </li>
+                    {% if user.is_authenticated %}
+                    {% if user.is_staff %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/"><i class="fas fa-gear me-1"></i> Admin Panel</a>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item dropdown ms-lg-2 mt-2 mt-lg-0">
+                        <a class="bbu-user-btn dropdown-toggle text-decoration-none" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="avatar">{{ user.username|slice:":1"|upper }}</span>
+                            {{ user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><span class="dropdown-item-text text-muted small">{{ user.email|default:"No email" }}</span></li>
+                            {% if user.student %}
+                            <li><a class="dropdown-item" href="{% url 'students:student_detail' user.student.pk %}"><i class="fas fa-id-card fa-fw me-2 text-muted"></i>My Profile</a></li>
+                            <li><a class="dropdown-item" href="{% url 'enrollments:student_transcript' user.student.student_id %}"><i class="fas fa-file-lines fa-fw me-2 text-muted"></i>My Transcript</a></li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="{% url 'logout' %}"><i class="fas fa-right-from-bracket fa-fw me-2"></i>Logout</a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item ms-lg-2">
+                        <a class="nav-link" href="{% url 'login' %}">Login</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-primary btn-sm px-3 py-2" href="{% url 'students:register' %}">Register</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+    {% endwith %}
+
+    <main class="page-shell">
+    <div class="container">
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags %}{{ message.tags }}{% else %}info{% endif %} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </div>
+    </main>
+
+    <footer class="bbu-footer">
+        <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
+            <span><strong>Build Bright University</strong> &middot; Student Management System</span>
+            <span>&copy; 2026 BBU. Built with Django &amp; Bootstrap.</span>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
